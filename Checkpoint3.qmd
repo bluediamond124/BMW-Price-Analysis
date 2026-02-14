@@ -1,0 +1,65 @@
+```{r setup,include=FALSE}
+library(ggplot2)
+library(dplyr)
+library(readxl)
+library(readr)
+library(plotly)
+
+```
+
+```{r}
+bmw_data=read_csv("/Users/bluediamondsam/Downloads/bmw.csv")
+```
+
+```{r}
+glimpse(bmw_data)
+```
+
+It would appear that this dataset is comparing different years and models of the BMW. It compares details such as model, year, price, transmission, mpg, engine size, fuel type, and so on. A question I would like to answer would have to be, which detail about the BMW contributes the most to their price tag?
+
+For this data, it is already tidy, so there is no need to have any additional action required to clean up this dataset. It is considered tidy as there is one value per cell, one observation per column, and one variable per row.
+
+```{r}
+library(gtsummary)
+```
+
+```{r}
+tbl_summary(bmw_data)
+```
+
+```{r}
+bmw_data%>%
+  filter(year>=2010)%>%
+  ggplot(aes(x=year,y=price))+geom_col(color="lightblue")+xlab("Year")+ylab("Sticker Price")+theme_bw()+ theme(panel.background = element_rect(fill = "black", color = NA),panel.grid=element_blank())
+
+lm.out=lm(price~year+transmission+mileage+fuelType+tax+mpg+engineSize,data=bmw_data)
+summary(lm.out)
+
+```
+
+Filtering the data to sort by the most relevant statistics for the model. In addition, creating a regression model to determine which characteristics are the most statistically significant when it comes to predicting car price.
+
+```{r}
+p<-ggplot(bmw_data,aes(x=mileage,y=price,color=transmission))+
+  geom_point()+xlab("Mileage")+ylab("Price")+theme(panel.background = element_rect(fill = "darkgrey", color = NA))
+```
+
+From this map, we can see that there is an inverse relationship between mileage and price. Also, the highest price overall for transmission type is for semi-auto cars and the lowest is for manual transmission cars.
+
+```{r}
+x<-bmw_data$price
+ggplot(data.frame(x=x),aes(sample=x))+stat_qq(size=1)+stat_qq_line(col="blue")+labs(title="Q-Q Plot of Dataset")+theme_minimal()
+  
+```
+
+```{r}
+bmw_data%>%
+  ggplot(aes(x=transmission,y=price))+geom_boxplot()+xlab("Transmission Type")+ylab("Price")
+```
+
+```{r}
+bmw_data%>%
+  ggplot(aes(x=engineSize,y=price))+geom_point()+xlab("Engine Size")+ylab("Price")
+lm.out=lm(price~engineSize,data=bmw_data)
+summary(lm.out)
+```
